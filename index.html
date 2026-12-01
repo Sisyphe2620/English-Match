@@ -38402,7 +38402,7 @@
       }
       function pickMixed(newPool, famPool, nNew, nFam, scopeKeys) {
         var picks = [], inPick = {};
-        function add(k) { if (k && !inPick[k]) { inPick[k] = true; picks.push(k); } }
+        function add(k) { if (k && !inPick[k] && !clashesWithPick(k, inPick)) { inPick[k] = true; picks.push(k); } }
         newPool.slice(0, nNew).forEach(add);
         famPool.slice(0, nFam).forEach(add);
         if (picks.length < 12) { newPool.forEach(add); famPool.forEach(add); }
@@ -38545,6 +38545,22 @@
          is untouched); due review words drop from 4 types to the
          2–3 types that fill the rest of the 10–11, and old words
          fill any gap left when reviews or new words run short. */
+      /* Words that must never be dealt in the same level.
+         AXE 斧头 and HATCHET 小斧头 are near-synonyms: dealt
+         together they confuse players (two almost identical
+         pictures/meanings on one board). The rule is enforced
+         in every composer below via clashesWithPick(); a
+         blocked word is simply skipped and the next candidate
+         fills its slot, so level sizes stay the same. Add
+         further pairs here as [word]: [words it excludes]. */
+      var NO_TOGETHER = { axe: ["hatchet"], hatchet: ["axe"] };
+      function clashesWithPick(k, inPick) {
+        var list = NO_TOGETHER[k];
+        if (!list) return false;
+        for (var i = 0; i < list.length; i++) if (inPick[list[i]]) return true;
+        return false;
+      }
+
       function tripleTarget() { return Math.random() < 0.5 ? 10 : 11; }
 
       function composeLevel(lv) {
@@ -38552,7 +38568,7 @@
         if (mixFor(null) !== "all-new") return composeMixedMain(mixFor(null));
         var target = lv === 1 ? 8 : tripleTarget();
         var picks = [], inPick = {};
-        function add(k) { if (!inPick[k]) { inPick[k] = true; picks.push(k); } }
+        function add(k) { if (!inPick[k] && !clashesWithPick(k, inPick)) { inPick[k] = true; picks.push(k); } }
         var pinnedCount = 0;
         Object.keys(progress.words).forEach(function (k) {
           if (progress.words[k].pin > 0) pinnedCount++;
@@ -38577,7 +38593,13 @@
         }
         return picks;
       }
-      function composeReview() { return computeDue().slice(0, tripleTarget()); }
+      function composeReview() {
+        var target = tripleTarget(), picks = [], inPick = {};
+        computeDue().forEach(function (k) {
+          if (picks.length < target && !inPick[k] && !clashesWithPick(k, inPick)) { inPick[k] = true; picks.push(k); }
+        });
+        return picks;
+      }
 
       /* ============================================================
          Map zones. The 17 zones partition all 1556 words (plan:
@@ -38666,7 +38688,7 @@
         words.forEach(function (k) { inZone[k] = true; });
         var target = Math.min(tripleTarget(), words.length);
         var picks = [], inPick = {};
-        function add(k) { if (k && !inPick[k]) { inPick[k] = true; picks.push(k); } }
+        function add(k) { if (k && !inPick[k] && !clashesWithPick(k, inPick)) { inPick[k] = true; picks.push(k); } }
         var due = computeDue().filter(function (k) { return inZone[k]; });
         /* Due reviews take the same 2–3 slots as a main-line
            level (target minus the 8 fresh words). */
