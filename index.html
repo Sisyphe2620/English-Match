@@ -39280,7 +39280,7 @@
          phone webviews fail to decode WebP images that large,
          which dealt blank tiles for those 300 words while every
          smaller sheet rendered fine. */
-      var SHEET_SIZE = [[1860,930],[1590,795],[1920,960],[1540,770],[1750,875],[1760,880],[1720,860],[1640,820],[1920,960],[1740,870],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960]];
+      var SHEET_SIZE = [[1860,930],[1590,795],[1920,960],[1540,770],[1750,875],[1760,880],[1720,860],[1640,820],[1920,960],[1740,870],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960],[1920,960]];
       var sheetState = [];     /* 0 idle, 1 loading, 2 ready, 3 failed */
       var sheetWaiters = [];   /* callbacks waiting on each sheet */
       for (var si = 0; si < SHEET_COUNT; si++) { sheetState.push(0); sheetWaiters.push([]); }
@@ -39376,8 +39376,8 @@
          either landed or been given up on. */
       function sliceSheet(s, img, done) {
         var jobs = [];
-        IMG_ICONS.slice(s * 50, s * 50 + 50).forEach(function (k) {
-          if (SPRITE_POS[k]) jobs.push(k);
+        Object.keys(SPRITE_POS).forEach(function (k) {
+          if (SPRITE_POS[k][0] === s) jobs.push(k);
         });
         if (!jobs.length) { done(); return; }
         var pending = jobs.length, finished = false;
